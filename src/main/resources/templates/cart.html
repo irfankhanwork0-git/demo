@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | NOVA STORE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        /* ---------- Design tokens ---------- */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --dark: #0f172a;
+            --text: #1e293b;
+            --muted: #64748b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --radius: 14px;
+            --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            --font: "Inter", "Segoe UI", Arial, sans-serif;
+        }
+
+        /* ---------- Base ---------- */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--text);
+            background: var(--light);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .page {
+            padding-top: 40px;
+            padding-bottom: 80px;
+        }
+
+        .page-title {
+            margin-bottom: 32px;
+            font-size: clamp(26px, 3.4vw, 34px);
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            font-family: var(--font);
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+            background: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn--block {
+            display: block;
+            width: 100%;
+        }
+
+        /* ---------- Layout ---------- */
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .cart-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ---------- Cart item ---------- */
+        .cart-item {
+            display: flex;
+            gap: 24px;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .cart-item__img {
+            flex-shrink: 0;
+            width: 150px;
+            height: 150px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+            border-radius: 10px;
+        }
+
+        .cart-item__img img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item__body {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .cart-item__name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .cart-item__price {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .cart-item__bottom {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-top: auto;
+            padding-top: 16px;
+        }
+
+        .cart-item__total {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* ---------- Quantity control ---------- */
+        .qty {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .qty__btn {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            font-weight: 600;
+            background: var(--light);
+            transition: background 0.2s;
+        }
+
+        .qty__btn:hover {
+            background: var(--border);
+        }
+
+        .qty__value {
+            min-width: 44px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .remove {
+            font-size: 14px;
+            font-weight: 600;
+            color: #dc2626;
+        }
+
+        .remove:hover {
+            text-decoration: underline;
+        }
+
+        /* ---------- Summary ---------- */
+        .summary {
+            position: sticky;
+            top: 94px;
+            padding: 28px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .summary__title {
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .summary__row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .summary__label {
+            color: var(--muted);
+        }
+
+        .summary__total {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .summary__link {
+            display: block;
+            margin-top: 16px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .summary__link:hover {
+            text-decoration: underline;
+        }
+
+        /* ---------- Empty state ---------- */
+        .empty {
+            padding: 64px 24px;
+            text-align: center;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .empty__title {
+            margin-bottom: 8px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .empty__text {
+            margin-bottom: 24px;
+            color: var(--muted);
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 960px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary {
+                position: static;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 0 18px;
+            }
+
+            .page {
+                padding-top: 28px;
+            }
+
+            .cart-item {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .cart-item__img {
+                width: 100%;
+                height: 200px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div th:replace="~{fragments/navbar :: navbar('Cart')}"></div>
+
+    <main class="container page">
+
+        <h1 class="page-title">My cart</h1>
+
+        <!-- EMPTY CART -->
+        <section class="empty" th:if="${#lists.isEmpty(cartItems)}">
+            <h2 class="empty__title">Your cart is empty</h2>
+            <p class="empty__text">Add something you like and it will show up here.</p>
+            <a th:href="@{/products}" class="btn">Browse products</a>
+        </section>
+
+        <!-- CART WITH ITEMS -->
+        <div class="cart-layout" th:unless="${#lists.isEmpty(cartItems)}">
+
+            <section class="cart-list" aria-label="Cart items">
+
+                <article class="cart-item" th:each="c : ${cartItems}">
+
+                    <div class="cart-item__img">
+                        <img th:if="${not #strings.isEmpty(c.product.image)}"
+                             th:src="${c.product.image}"
+                             th:alt="${c.product.name}">
+                    </div>
+
+                    <div class="cart-item__body">
+
+                        <h2 class="cart-item__name" th:text="${c.product.name}">Product name</h2>
+                        <p class="cart-item__price">₹<span th:text="${c.product.price}">0</span></p>
+
+                        <div class="cart-item__bottom">
+
+                            <div class="qty">
+                                <a th:href="@{/decrease/{id}(id=${c.id})}" class="qty__btn" aria-label="Decrease quantity">&minus;</a>
+                                <span class="qty__value" th:text="${c.quantity}">1</span>
+                                <a th:href="@{/increase/{id}(id=${c.id})}" class="qty__btn" aria-label="Increase quantity">+</a>
+                            </div>
+
+                            <p class="cart-item__total">₹<span th:text="${c.product.price * c.quantity}">0</span></p>
+
+                            <a th:href="@{/removeCart/{id}(id=${c.id})}" class="remove">Remove</a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <aside class="summary" aria-label="Order summary">
+
+                <h2 class="summary__title">Order summary</h2>
+
+                <div class="summary__row">
+                    <span class="summary__label">Grand total</span>
+                    <span class="summary__total">₹<span th:text="${grandTotal}">0</span></span>
+                </div>
+
+                <a th:href="@{/checkout}" class="btn btn--block">Proceed to checkout</a>
+                <a th:href="@{/products}" class="summary__link">Continue shopping</a>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

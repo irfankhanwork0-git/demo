@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | NOVA STORE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        /* ---------- Design tokens ---------- */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --dark: #0f172a;
+            --text: #1e293b;
+            --muted: #64748b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --radius: 14px;
+            --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            --shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.14);
+            --font: "Inter", "Segoe UI", Arial, sans-serif;
+        }
+
+        /* ---------- Base ---------- */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--text);
+            background: var(--light);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ---------- Page header ---------- */
+        .page {
+            padding-top: 40px;
+            padding-bottom: 80px;
+        }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .page-head h1 {
+            font-size: clamp(26px, 3.4vw, 34px);
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .page-tools {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search {
+            width: 260px;
+            max-width: 100%;
+            padding: 11px 16px;
+            font-family: var(--font);
+            font-size: 15px;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .search:focus {
+            border-color: var(--primary);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            font-family: var(--font);
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            background: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 8px;
+        }
+
+        .btn-green {
+            background: #16a34a;
+            border-color: #16a34a;
+        }
+
+        .btn-green:hover {
+            background: #15803d;
+            border-color: #15803d;
+        }
+
+        .btn-red {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .btn-red:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
+
+        /* ---------- Product grid ---------- */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .product-card[hidden] {
+            display: none;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .product-img {
+            height: 220px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e2e8f0, #f1f5f9); /* shows when there is no image */
+        }
+
+        .product-img img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-img img {
+            transform: scale(1.05);
+        }
+
+        .product-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .price {
+            margin: 6px 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .desc {
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: var(--muted);
+
+            /* keep every card the same height: max 2 lines */
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .actions form {
+            display: inline;
+        }
+
+        .empty {
+            padding: 40px 0;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty[hidden] {
+            display: none;
+        }
+
+        /* ---------- Mobile ---------- */
+        @media (max-width: 600px) {
+            .container {
+                padding: 0 18px;
+            }
+
+            .page-tools,
+            .search {
+                width: 100%;
+            }
+
+            .product-img {
+                height: 200px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div th:replace="~{fragments/navbar :: navbar('Products')}"></div>
+
+    <main class="container page">
+
+        <div class="page-head">
+
+            <h1>All products</h1>
+
+            <div class="page-tools">
+
+                <input type="search"
+                       id="product-search"
+                       class="search"
+                       placeholder="Search products..."
+                       aria-label="Search products"
+                       th:if="${not #lists.isEmpty(products)}">
+
+                <!-- Only admin can see -->
+                <a th:if="${session.user != null and session.user.role == 'ADMIN'}"
+                   th:href="@{/addProduct}"
+                   class="btn">
+                    + Add New Product
+                </a>
+
+            </div>
+
+        </div>
+
+        <p class="empty" th:if="${#lists.isEmpty(products)}">
+            No products available yet.
+        </p>
+
+        <p class="empty" id="no-results" hidden>
+            No products match your search.
+        </p>
+
+        <div class="product-grid">
+
+            <article class="product-card"
+                     th:each="p : ${products}"
+                     th:attr="data-name=${#strings.toLowerCase(p.name)}">
+
+                <div class="product-img">
+                    <img th:if="${not #strings.isEmpty(p.image)}"
+                         th:src="${p.image}"
+                         th:alt="${p.name}"
+                         loading="lazy">
+                </div>
+
+                <div class="product-body">
+
+                    <h2 class="product-name" th:text="${p.name}">Product name</h2>
+
+                    <p class="price">₹<span th:text="${p.price}">0</span></p>
+
+                    <p class="desc" th:text="${p.description}">Description</p>
+
+                    <div class="actions">
+
+                        <!-- Guests and normal users -->
+                        <a th:if="${session.user == null or session.user.role == 'USER'}"
+                           th:href="@{/product/{id}(id=${p.id})}"
+                           class="btn btn-sm">
+                            View Product
+                        </a>
+
+                        <!-- Admin only -->
+                        <th:block th:if="${session.user != null and session.user.role == 'ADMIN'}">
+
+                            <a th:href="@{/editProduct/{id}(id=${p.id})}"
+                               class="btn btn-sm btn-green">
+                                Edit
+                            </a>
+
+                            <form th:action="@{/deleteProduct/{id}(id=${p.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this product?');">
+                                <button type="submit" class="btn btn-sm btn-red">Delete</button>
+                            </form>
+
+                        </th:block>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </main>
+
+
+    <!-- Live search (filters the cards already on the page) -->
+    <script>
+        (function () {
+            var input = document.getElementById('product-search');
+            if (!input) return;
+
+            var cards = document.querySelectorAll('.product-card');
+            var noResults = document.getElementById('no-results');
+
+            input.addEventListener('input', function () {
+                var query = input.value.trim().toLowerCase();
+                var shown = 0;
+
+                cards.forEach(function (card) {
+                    var match = card.dataset.name.indexOf(query) !== -1;
+                    card.hidden = !match;
+                    if (match) shown++;
+                });
+
+                noResults.hidden = shown !== 0;
+            });
+        })();
+    </script>
+
+</body>
+
+</html>

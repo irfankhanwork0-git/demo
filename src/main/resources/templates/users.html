@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<title>Manage Users</title>
+</head>
+
+<body style="
+margin:0;
+font-family:Arial,sans-serif;
+background:#f1f5f9;">
+
+<div th:replace="~{fragments/navbar :: navbar('Users Management')}"></div>
+
+<div style="padding:40px;">
+
+    <h1 style="color:#1e293b;">
+        Users Management
+    </h1>
+
+    <h2 style="color:#2563eb;">
+        Total Users :
+        <span th:text="${totalUsers}"></span>
+    </h2>
+
+    <table style="
+           width:100%;
+           background:white;
+           border-collapse:collapse;
+           margin-top:20px;
+           box-shadow:0 2px 10px rgba(0,0,0,0.1);">
+
+        <tr style="
+            background:#2563eb;
+            color:white;">
+
+            <th style="padding:15px;">ID</th>
+            <th style="padding:15px;">Name</th>
+            <th style="padding:15px;">Email</th>
+            <th style="padding:15px;">Role</th>
+            <th style="padding:15px;">Action</th>
+
+        </tr>
+
+        <tr th:each="u : ${users}">
+
+            <td style="padding:15px;"
+                th:text="${u.id}">
+            </td>
+
+            <td style="padding:15px;"
+                th:text="${u.name}">
+            </td>
+
+            <td style="padding:15px;"
+                th:text="${u.email}">
+            </td>
+
+            <td style="padding:15px;"
+                th:text="${u.role}">
+            </td>
+
+            <td style="padding:15px;">
+
+                <a th:href="@{/deleteUser/{id}(id=${u.id})}"
+                   onclick="return confirm('Delete User?')"
+                   style="
+                   background:red;
+                   color:white;
+                   padding:8px 15px;
+                   border-radius:5px;
+                   text-decoration:none;">
+                    Delete
+                </a>
+
+            </td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+</body>
+</html>

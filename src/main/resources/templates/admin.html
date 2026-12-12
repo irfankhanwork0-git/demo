@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Inter", "Segoe UI", Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+    .page { max-width: 1100px; margin: 40px auto; padding: 0 16px; }
+    h1 { margin: 0 0 8px; }
+    .cards { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 30px; }
+    .card { width: 250px; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .card h2 { margin-top: 0; }
+    .card p { color: #64748b; margin: 0 0 18px; }
+    .btn { display: inline-block; padding: 10px 20px; background: #2563eb; color: #fff; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; }
+    .btn:hover { background: #1d4ed8; }
+    .btn.green { background: #16a34a; }
+    .btn.green:hover { background: #15803d; }
+  </style>
+</head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar('Admin Panel')}"></div>
+
+  <div class="page">
+    <h1>Welcome, Admin</h1>
+
+    <div class="cards">
+      <div class="card">
+        <h2>Products</h2>
+        <p>Manage products</p>
+        <a th:href="@{/products}" class="btn">View Products</a>
+      </div>
+
+      <div class="card">
+        <h2>Add Product</h2>
+        <p>Create a new product</p>
+        <a th:href="@{/addProduct}" class="btn">Add Product</a>
+      </div>
+
+      <div class="card">
+        <h2>Orders</h2>
+        <p>Track and deliver orders</p>
+        <a th:href="@{/admin/orders}" class="btn">View Orders</a>
+      </div>
+
+      <div class="card">
+        <h2>Users</h2>
+        <p>Manage users</p>
+        <a th:href="@{/users}" class="btn green">View Users</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

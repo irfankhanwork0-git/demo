@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | NOVA STORE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --dark: #0f172a;
+            --text: #1e293b;
+            --muted: #64748b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --radius: 14px;
+            --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            --font: "Inter", "Segoe UI", Arial, sans-serif;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { font-family: var(--font); color: var(--text); background: var(--light); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+        a { color: inherit; text-decoration: none; }
+        :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .page { padding-top: 40px; padding-bottom: 80px; }
+        .page-title { margin-bottom: 32px; font-size: clamp(26px, 3.4vw, 34px); font-weight: 800; color: var(--dark); }
+
+        .checkout-layout { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
+
+        .box { padding: 28px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .box__title { margin-bottom: 20px; font-size: 20px; font-weight: 700; color: var(--dark); }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field--full { grid-column: 1 / -1; }
+        .field label { font-size: 14px; font-weight: 600; color: var(--dark); }
+        .field input, .field textarea {
+            width: 100%; padding: 12px 14px; font-family: var(--font); font-size: 15px;
+            color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 10px;
+        }
+        .field textarea { min-height: 90px; resize: vertical; }
+        .field input:focus, .field textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+        .payment { display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 14px 16px; background: var(--light); border: 1px solid var(--border); border-radius: 10px; font-weight: 600; }
+        .payment input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+        .summary { position: sticky; top: 94px; }
+        .summary__item { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+        .summary__item span:last-child { font-weight: 600; white-space: nowrap; }
+        .summary__row { display: flex; justify-content: space-between; align-items: baseline; margin: 20px 0 24px; }
+        .summary__label { color: var(--muted); }
+        .summary__total { font-size: 26px; font-weight: 800; color: var(--dark); }
+
+        .btn { display: block; width: 100%; padding: 14px 30px; font-family: var(--font); font-size: 16px; font-weight: 600; color: #fff; text-align: center; background: var(--primary); border: 2px solid var(--primary); border-radius: 10px; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+        .btn:hover { background: var(--primary-dark); border-color: var(--primary-dark); transform: translateY(-2px); }
+        .back-link { display: block; margin-top: 16px; text-align: center; font-size: 15px; font-weight: 600; color: var(--primary); }
+        .back-link:hover { text-decoration: underline; }
+
+        @media (max-width: 960px) {
+            .checkout-layout { grid-template-columns: 1fr; }
+            .summary { position: static; }
+        }
+        @media (max-width: 600px) {
+            .container { padding: 0 18px; }
+            .page { padding-top: 28px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .box { padding: 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="~{fragments/navbar :: navbar('Cart')}"></div>
+
+    <main class="container page">
+
+        <h1 class="page-title">Checkout</h1>
+
+        <form class="checkout-layout" th:action="@{/placeOrder}" method="post">
+
+            <section class="box" aria-label="Delivery address">
+                <h2 class="box__title">Delivery address</h2>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="fullName">Full name</label>
+                        <input type="text" id="fullName" name="fullName" th:value="${session.user.name}" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">Phone number</label>
+                        <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" maxlength="10"
+                               title="Enter a 10 digit mobile number" required>
+                    </div>
+
+                    <div class="field field--full">
+                        <label for="address">Address (house no, street, area)</label>
+                        <textarea id="address" name="address" required></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="state">State</label>
+                        <input type="text" id="state" name="state" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="pincode">Pincode</label>
+                        <input type="text" id="pincode" name="pincode" pattern="[0-9]{6}" maxlength="6"
+                               title="Enter a 6 digit pincode" required>
+                    </div>
+                </div>
+
+                <label class="payment">
+                    <input type="radio" checked disabled>
+                    Cash on Delivery
+                </label>
+            </section>
+
+            <aside class="box summary" aria-label="Order summary">
+                <h2 class="box__title">Order summary</h2>
+
+                <div class="summary__item" th:each="c : ${cartItems}">
+                    <span><span th:text="${c.product.name}">Product</span> × <span th:text="${c.quantity}">1</span></span>
+                    <span>₹<span th:text="${c.product.price * c.quantity}">0</span></span>
+                </div>
+
+                <div class="summary__row">
+                    <span class="summary__label">Grand total</span>
+                    <span class="summary__total">₹<span th:text="${grandTotal}">0</span></span>
+                </div>
+
+                <button type="submit" class="btn">Place order</button>
+                <a th:href="@{/cart}" class="back-link">Back to cart</a>
+            </aside>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

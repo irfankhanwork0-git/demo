@@ -1,0 +1,277 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+	
+	<div th:replace="~{fragments/navbar :: navbar ('BSNL.com')}"></div>
+	
+	<h1> Dashboard </h1>
+	
+	<h2> Welcome 
+	<span th:text="${user.name}">
+	</span></h2>
+	
+	<h3> 
+	Email:
+	<span th:text="${user.email}">
+	</span></h3>
+	
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | NOVA STORE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        /* ---------- Design tokens ---------- */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --dark: #0f172a;
+            --text: #1e293b;
+            --muted: #64748b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --radius: 14px;
+            --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            --shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.14);
+            --font: "Inter", "Segoe UI", Arial, sans-serif;
+        }
+
+        /* ---------- Base ---------- */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--text);
+            background: var(--light);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .page {
+            padding-top: 40px;
+            padding-bottom: 80px;
+        }
+
+        /* ---------- Welcome card ---------- */
+        .welcome {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 40px;
+            padding: 32px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .welcome__avatar {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 72px;
+            height: 72px;
+            font-size: 30px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+
+        .welcome__label {
+            font-size: 14px;
+            color: #dbeafe;
+        }
+
+        .welcome__name {
+            font-size: clamp(24px, 3.4vw, 32px);
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .welcome__email {
+            margin-top: 4px;
+            color: #dbeafe;
+            word-break: break-all;
+        }
+
+        /* ---------- Quick links ---------- */
+        .section-title {
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            list-style: none;
+        }
+
+        .quick {
+            display: block;
+            height: 100%;
+            padding: 24px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .quick:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .quick__title {
+            margin-bottom: 4px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .quick__text {
+            margin-bottom: 14px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .quick__go {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .quick:hover .quick__go {
+            text-decoration: underline;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 600px) {
+            .container {
+                padding: 0 18px;
+            }
+
+            .page {
+                padding-top: 28px;
+            }
+
+            .welcome {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div th:replace="~{fragments/navbar :: navbar('Dashboard')}"></div>
+
+    <main class="container page">
+
+        <!-- WELCOME -->
+        <section class="welcome" aria-label="Your account">
+
+            <div class="welcome__avatar"
+                 th:text="${user.name != null and !#strings.isEmpty(user.name)} ? ${#strings.toUpperCase(#strings.substring(user.name,0,1))} : 'U'">U</div>
+
+            <div>
+                <p class="welcome__label">Welcome back</p>
+                <h1 class="welcome__name" th:text="${user.name}">User name</h1>
+                <p class="welcome__email" th:text="${user.email}">user@email.com</p>
+            </div>
+
+        </section>
+
+        <!-- QUICK LINKS -->
+        <h2 class="section-title">Quick links</h2>
+
+        <ul class="quick-grid">
+
+            <li>
+                <a th:href="@{/products}" class="quick">
+                    <h3 class="quick__title">Products</h3>
+                    <p class="quick__text">Browse the full range.</p>
+                    <span class="quick__go">Shop now &rarr;</span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/cart}" class="quick">
+                    <h3 class="quick__title">My cart</h3>
+                    <p class="quick__text">See what you have added.</p>
+                    <span class="quick__go">Open cart &rarr;</span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/myOrders}" class="quick">
+                    <h3 class="quick__title">My orders</h3>
+                    <p class="quick__text">Track your past orders.</p>
+                    <span class="quick__go">View orders &rarr;</span>
+                </a>
+            </li>
+
+            <!-- Admin only -->
+            <li th:if="${session.user != null and session.user.role == 'ADMIN'}">
+                <a th:href="@{/admin}" class="quick">
+                    <h3 class="quick__title">Admin panel</h3>
+                    <p class="quick__text">Manage the store.</p>
+                    <span class="quick__go">Open panel &rarr;</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </main>
+
+</body>
+
+</html>
